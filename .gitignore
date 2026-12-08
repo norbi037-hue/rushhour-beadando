@@ -1,0 +1,11 @@
+/target/
+/.maven-repository/
+/.idea/
+*.iml
+*.log
+/logs/
+/data/
+
+/.run/
+/build.ps
+/Start-RushHour.cmd
