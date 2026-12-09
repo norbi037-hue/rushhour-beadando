@@ -3,11 +3,21 @@ package pap.norbert.beadando.rushhour.model;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BoardMovementTest {
+
+    @ParameterizedTest
+    @ValueSource(ints = {Integer.MIN_VALUE, -1, 0, 1})
+    void rejectsVehiclesShorterThanTwoCells(int length) {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Vehicle("C", new Position(0, 0), length, Orientation.HORIZONTAL));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Vehicle("C", new Position(0, 0), length, Orientation.VERTICAL));
+    }
 
     @Test
     void identifiersIgnoreCaseForCreationMovementAndRemoval() {

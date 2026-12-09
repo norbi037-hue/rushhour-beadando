@@ -145,10 +145,10 @@ public final class BoardGenerator {
         if (length == 0) {
             return 0;
         }
-        Vehicle corridor = new Vehicle("corridor", new Position(hero.position().row(), start),
-                length, Orientation.HORIZONTAL);
         return board.getVehicles().stream().filter(vehicle -> !vehicle.id().equals(heroId))
-                .filter(corridor::overlaps).count();
+                .filter(vehicle -> vehicle.position().column() < start + length)
+                .filter(vehicle -> vehicle.occupies(new Position(hero.position().row(),
+                        Math.max(start, vehicle.position().column())))).count();
     }
 
     record Step(String vehicleId, Direction direction, int distance) { }

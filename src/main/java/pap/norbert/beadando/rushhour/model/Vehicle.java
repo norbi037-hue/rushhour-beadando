@@ -12,8 +12,8 @@ public record Vehicle(String id, Position position, int length, Orientation orie
         id = id.trim().toUpperCase(Locale.ROOT);
         Objects.requireNonNull(position, "A jármű pozícióját meg kell adni.");
         Objects.requireNonNull(orientation, "A jármű irányát meg kell adni.");
-        if (length <= 0) {
-            throw new IllegalArgumentException("A jármű hossza legyen pozitív.");
+        if (length < 2) {
+            throw new IllegalArgumentException("A jármű hossza legalább 2 legyen.");
         }
     }
 

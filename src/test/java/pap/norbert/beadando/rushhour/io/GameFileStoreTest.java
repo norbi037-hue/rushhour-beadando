@@ -71,7 +71,7 @@ class GameFileStoreTest {
     @ParameterizedTest
     @ValueSource(strings = {"version=\"2\"", "mode=\"UNKNOWN\"", "currentPlayerIndex=\"-1\"",
             "currentPlayerIndex=\"2\"", "currentPlayerIndex=\"sok\"", "rows=\"0\"",
-            "columns=\"2147483648\"", "length=\"-1\"", "orientation=\"DIAGONAL\""})
+            "columns=\"2147483648\"", "length=\"-1\"", "length=\"1\"", "orientation=\"DIAGONAL\""})
     void rejectsInvalidAttributes(String replacement) throws IOException {
         Path path = directory.resolve("game.xml");
         store.save(game(0, GameMode.HUMAN_VS_HUMAN), path);

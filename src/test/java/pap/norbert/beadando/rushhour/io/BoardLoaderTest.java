@@ -40,7 +40,7 @@ class BoardLoaderTest {
     @ValueSource(strings = {"", "# csak komment\n", "6", "6 12 extra", "0 12", "-1 12",
             "6 1.5", "2147483648 12", "sok 12", "6 12\nA 1 1 2",
             "6 12\n. 1 1 2 H", "6 12\nA 1 1 2 X", "6 12\nA 0 1 2 H",
-            "6 12\nA 1 1 -2 H", "6 12\nA 1 12 2 H", "6 12\nA 1 1 2 H\na 3 3 2 H",
+            "6 12\nA 1 1 -2 H", "6 12\nA 1 1 1 H", "6 12\nC 1 1 1 V", "6 12\nA 1 12 2 H", "6 12\nA 1 1 2 H\na 3 3 2 H",
             "6 12\nA 1 1 2 H\nB 1 2 2 V"})
     void invalidFileIsRejectedInsteadOfReturningPartialBoard(String content) throws IOException {
         Path path = file(content);
