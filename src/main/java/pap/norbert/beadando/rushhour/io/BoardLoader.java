@@ -2,8 +2,6 @@ package pap.norbert.beadando.rushhour.io;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,17 +15,6 @@ public final class BoardLoader {
 
     public Board load(Path path) throws IOException {
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-            return read(reader);
-        }
-    }
-
-    public Board loadDefault() throws IOException {
-        InputStream stream = BoardLoader.class.getResourceAsStream("/boards/default.txt");
-        if (stream == null) {
-            throw new IOException("Az alapértelmezett pályafájl nem található.");
-        }
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             return read(reader);
         }
     }

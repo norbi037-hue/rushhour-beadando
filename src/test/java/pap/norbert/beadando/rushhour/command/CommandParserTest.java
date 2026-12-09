@@ -6,12 +6,47 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.CsvSource;
 import pap.norbert.beadando.rushhour.model.Direction;
 import java.nio.file.Path;
+import java.util.List;
+import pap.norbert.beadando.rushhour.io.GameFileStore;
+import pap.norbert.beadando.rushhour.model.GameMode;
+import pap.norbert.beadando.rushhour.model.GameState;
+import pap.norbert.beadando.rushhour.model.Board;
+import pap.norbert.beadando.rushhour.model.Player;
+import pap.norbert.beadando.rushhour.model.Position;
+import pap.norbert.beadando.rushhour.model.Vehicle;
+import pap.norbert.beadando.rushhour.model.Orientation;
+import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class CommandParserTest {
 
     private final CommandParser parser = new CommandParser();
+
+    @TempDir
+    Path directory;
+
+    @Test
+    void saveGameKeepsTurnAndWritesNamesAndMode() throws Exception {
+        List<Player> players = List.of(new Player("Norbi"), new Player("Anna"));
+        CommandParser matchParser = new CommandParser(players, GameMode.HUMAN_VS_HUMAN);
+        Path path = directory.resolve("Saját mentés.xml");
+        Command command = matchParser.parse("SaVeGaMe \"" + path + "\"");
+        GameState state = GameState.restore(new Board(6, 12)
+                .withVehicle(new Vehicle("A", new Position(1, 0), 2, Orientation.HORIZONTAL))
+                .withVehicle(new Vehicle("B", new Position(3, 10), 2, Orientation.HORIZONTAL)), 1);
+        assertSame(state, command.execute(state));
+        var saved = new GameFileStore().load(path);
+        assertEquals(players, saved.players());
+        assertEquals(1, saved.state().currentPlayerIndex());
+        assertEquals(GameMode.HUMAN_VS_HUMAN, saved.mode());
+        assertTrue(command.message().contains("Mérkőzés elmentve"));
+        assertEquals(new SaveGameCommand(Path.of("data/game.xml"), players, saved.mode()),
+                matchParser.parse("savegame"));
+        assertThrows(IllegalArgumentException.class, () -> parser.parse("savegame"));
+    }
 
     @Test
     void parsesSaveWithoutChangingPathCapitalizationOrSpaces() {

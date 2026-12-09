@@ -14,6 +14,7 @@ import pap.norbert.beadando.rushhour.model.GameMode;
 import pap.norbert.beadando.rushhour.model.Board;
 import pap.norbert.beadando.rushhour.model.GameState;
 import pap.norbert.beadando.rushhour.model.Player;
+import pap.norbert.beadando.rushhour.model.SavedGame;
 import pap.norbert.beadando.rushhour.ui.BoardPrinter;
 
 public final class GameEngine implements Game {
@@ -21,7 +22,7 @@ public final class GameEngine implements Game {
 
     private final Scanner scanner;
     private final PrintStream output;
-    private final CommandParser parser = new CommandParser();
+    private final CommandParser parser;
     private final BoardPrinter printer;
     private GameState state;
     private final List<Player> players;
@@ -38,15 +39,21 @@ public final class GameEngine implements Game {
 
     GameEngine(Board board, List<Player> players, Scanner scanner, PrintStream output,
             GameMode mode, ComputerPlayer computer) {
-        if (players.size() != 2) {
-            throw new IllegalArgumentException("Pontosan két játékos szükséges.");
-        }
-        this.players = List.copyOf(players);
-        this.state = new GameState(board);
-        this.printer = new BoardPrinter(board);
+        this(new SavedGame(new GameState(board), players, mode), scanner, output, computer);
+    }
+
+    public GameEngine(SavedGame game, Scanner scanner, PrintStream output) {
+        this(game, scanner, output, new RandomComputerPlayer());
+    }
+
+    private GameEngine(SavedGame game, Scanner scanner, PrintStream output, ComputerPlayer computer) {
+        this.players = game.players();
+        this.state = game.state();
+        this.mode = game.mode();
+        this.printer = new BoardPrinter(state.board());
+        this.parser = new CommandParser(players, mode);
         this.scanner = scanner;
         this.output = output;
-        this.mode = mode;
         this.computer = computer;
     }
 

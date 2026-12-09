@@ -36,14 +36,6 @@ class BoardLoaderTest {
         assertEquals(Orientation.VERTICAL, board.getVehicles().get(1).orientation());
     }
 
-    @Test
-    void loadsBundledDefaultBoard() throws IOException {
-        var board = loader.loadDefault();
-        assertEquals(6, board.getRows());
-        assertEquals(12, board.getColumns());
-        assertEquals(6, board.getVehicles().size());
-    }
-
     @ParameterizedTest
     @ValueSource(strings = {"", "# csak komment\n", "6", "6 12 extra", "0 12", "-1 12",
             "6 1.5", "2147483648 12", "sok 12", "6 12\nA 1 1 2",

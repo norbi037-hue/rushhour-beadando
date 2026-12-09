@@ -1,12 +1,16 @@
 package pap.norbert.beadando.rushhour.ui;
 
 import java.io.PrintStream;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pap.norbert.beadando.rushhour.game.GameEngine;
 import pap.norbert.beadando.rushhour.game.Game;
+import pap.norbert.beadando.rushhour.game.BoardGenerator;
+import pap.norbert.beadando.rushhour.io.GameFileStore;
 import pap.norbert.beadando.rushhour.model.Board;
 import pap.norbert.beadando.rushhour.model.GameState;
 import pap.norbert.beadando.rushhour.model.Player;
@@ -28,16 +32,17 @@ public final class ConsoleApplication {
     public void run() {
         try {
             while (true) {
-                output.println("1 - Új játék\n2 - Eredménytábla\n0 - Kilépés");
+                output.println("1 - Új játék\n2 - Eredménytábla\n3 - Mérkőzés folytatása\n0 - Kilépés");
                 output.print("Választás: ");
                 String choice = scanner.nextLine().trim();
                 switch (choice) {
                     case "1" -> play();
                     case "2" -> showScores();
+                    case "3" -> resumeGame();
                     case "0" -> {
                         return;
                     }
-                    default -> output.println("Kérlek, 0-t, 1-et vagy 2-t adj meg!");
+                    default -> output.println("Kérlek, 0-t, 1-et, 2-t vagy 3-at adj meg!");
                 }
             }
         } catch (NoSuchElementException exception) {
@@ -74,6 +79,24 @@ public final class ConsoleApplication {
             output.println("A győzelem bekerült az eredménytáblába.");
         } catch (ScoreStorageException exception) {
             output.println("A győzelmet nem sikerült elmenteni. Részletek a naplóban.");
+        }
+    }
+
+    private void resumeGame() {
+        output.print("A mérkőzésfájl elérési útja (Enter: data/game.xml): ");
+        String path = scanner.nextLine().trim();
+        try {
+            var saved = new GameFileStore().load(Path.of(path.isEmpty() ? "data/game.xml" : path));
+            if (saved.state().board().getRows() < BoardGenerator.MIN_ROWS
+                    || saved.state().board().getColumns() < BoardGenerator.MIN_COLUMNS) {
+                throw new IllegalArgumentException("A pálya mérete legalább 6×12 legyen.");
+            }
+            LOGGER.info("Mérkőzés betöltve: {}", path);
+            Game game = new GameEngine(saved, scanner, output);
+            game.start().ifPresent(this::saveWin);
+        } catch (IOException | IllegalArgumentException exception) {
+            output.println("A mérkőzés nem tölthető be: " + exception.getMessage());
+            LOGGER.warn("Sikertelen mérkőzésbetöltés: {}", path, exception);
         }
     }
 

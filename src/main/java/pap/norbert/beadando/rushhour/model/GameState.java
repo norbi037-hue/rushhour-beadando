@@ -23,6 +23,14 @@ public final class GameState {
         this.winnerIndex = winnerIndex;
     }
 
+    public static GameState restore(Board board, int currentPlayerIndex) {
+        if (currentPlayerIndex < 0 || currentPlayerIndex > 1) {
+            throw new IllegalArgumentException("A soron következő játékos indexe csak 0 vagy 1 lehet.");
+        }
+        GameState state = new GameState(board);
+        return currentPlayerIndex == 0 ? state : state.passTurn();
+    }
+
     public Board board() {
         return board;
     }
